@@ -27,9 +27,10 @@
 // light instead of their shadow atlas (light_shadow_tokens.h); with
 // reflections, its reflection term blends the GPU's traced reflections over
 // the paraboloid's (reflection_tokens.h, GtaivRayReflectionConsumer); and
-// where the GPU traces rays from its render pipelines too, vehicle glass
-// (drawn after the lighting) blends reflections it traces itself over its
-// environment map (vehglass_tokens.h, GtaivRayForwardReflectionConsumer).
+// where the GPU traces rays from its render pipelines too, vehicle and
+// building glass (drawn after the lighting) blend reflections they trace
+// themselves over their environment maps (vehglass_tokens.h,
+// glass_tokens.h, GtaivRayForwardReflectionConsumer).
 
 #include <cstdlib>
 #include <atomic>
@@ -53,6 +54,7 @@
 #include "rt_cascades.h"
 #include "occlusion_tokens.h"
 #include "vehglass_tokens.h"
+#include "glass_tokens.h"
 #include "runtime/gfx/device.h"
 #include "runtime/lifted.h"
 #include "runtime/runtime.h"
@@ -338,7 +340,7 @@ namespace {
 // The sun's light bounced once off what it lights, added to the sun pass's
 // ambient (occlusion_tokens.h's read; x86recomp's RtReflector::EncodeBounce).
 bool BounceOn() {
-  static const bool on = OptionOn("GTAIV_RT_BOUNCE", true);
+  static const bool on = OptionOn("GTAIV_RT_BOUNCE", false);
   return on;
 }
 bool OcclusionOn() {
@@ -393,14 +395,15 @@ void GtaivShaderTokens(std::vector<uint32_t>& tokens) {
   // Ray-traced reflections: the lighting's reflection term reads the traced
   // ones (only while the renderer traces them: s3 is bound to nothing else).
   if (recomp::gfx::RayTracedReflections()) gtaiv_reflection::PatchReflectionLookup(tokens);
-  // Vehicle glass traces its own (only while the renderer makes s3's read
-  // a ray query).
-  if (recomp::gfx::RayTracedForwardReflections()) gtaiv_vehglass::PatchVehglassLookup(tokens);
+  // Vehicle and building glass trace their own (only while the renderer
+  // makes s3's read a ray query).
+  if (recomp::gfx::RayTracedForwardReflections() && !gtaiv_vehglass::PatchVehglassLookup(tokens))
+    gtaiv_glass::PatchGlassLookup(tokens);
   // The sun pass's flat ambient times the traced occlusion (only while
   // shadows are traced: s7 is bound to nothing else; after the reflections'
   // patch, which wants r8 free; GTAIV_RT_OCCLUSION=0 none).
   // Or, where reflections are traced, plus the sun's light bounced once
-  // (the same read, added: GTAIV_RT_BOUNCE=0 none).
+  // (the same read, added: GTAIV_RT_BOUNCE=1 only).
   if (recomp::gfx::RayTracedReflections() && BounceOn())
     gtaiv_occlusion::PatchOcclusionLookup(tokens, true);
   else if (recomp::gfx::RayTracedShadows() && OcclusionOn())
@@ -480,10 +483,11 @@ bool GtaivRayOcclusionConsumer(const std::vector<uint32_t>& tokens, recomp::gfx:
   return gtaiv_occlusion::OcclusionConsumer(tokens, out);
 }
 
-// The vehicle glass shaders GtaivShaderTokens gave the traced reflection's
-// read, and what the renderer traces it with (vehglass_tokens.h).
+// The vehicle and building glass shaders GtaivShaderTokens gave the traced
+// reflection's read, and what the renderer traces it with
+// (vehglass_tokens.h, glass_tokens.h).
 bool GtaivRayForwardReflectionConsumer(const std::vector<uint32_t>& tokens, recomp::gfx::RayForwardReflection* out) {
-  return gtaiv_vehglass::VehglassConsumer(tokens, out);
+  return gtaiv_vehglass::VehglassConsumer(tokens, out) || gtaiv_glass::GlassConsumer(tokens, out);
 }
 
 // The forward shaders GtaivShaderTokens gave the traced shadow's read at

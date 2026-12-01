@@ -427,9 +427,12 @@ extern "C" bool gtaiv_achievement_overlay(int view_px_w, int view_px_h, float sc
   return Publish(frame, view_px_w, view_px_h, out);
 }
 
+bool GtaivFirstPersonPresent(int view_w, int view_h, recomp::PresentOverlayBitmap* out);  // first_person_overlay.mm
+
 void GtaivInstallAchievementOverlay() {
   recomp::SetPresentOverlay([](int view_px_w, int view_px_h, float scale, bool scene,
                                recomp::PresentOverlayBitmap* out) -> bool {
+    if (GtaivFirstPersonPresent(view_px_w, view_px_h, out)) return true;  // its menu or message first
     GtaivToastBitmap bm{};
     if (!gtaiv_achievement_overlay(view_px_w, view_px_h, scale, scene, &bm) || !out) return false;
     out->rgba = bm.rgba;

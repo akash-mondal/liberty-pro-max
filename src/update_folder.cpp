@@ -169,9 +169,12 @@ bool GameHasShaderFile(const std::string& folder, const std::string& name) {
 
 // Whether the game's own folder has this file (lower case, backslashes),
 // its names matched without case.
+// The install, for mods scanned before the game's process is set up.
+std::string g_install_dir;
+
 bool GameHasFile(const std::string& lower_rel) {
   namespace fs = std::filesystem;
-  fs::path at = g_proc->game_dir;
+  fs::path at = g_proc ? fs::path(g_proc->game_dir) : fs::path(g_install_dir);
   std::error_code ec;
   for (size_t from = 0; from <= lower_rel.size();) {
     const size_t end = std::min(lower_rel.find('\\', from), lower_rel.size());
@@ -352,6 +355,8 @@ bool FfShadersOn() { return FfShaders(); }
 // it is not used. A file below an episode's folder (the first TLAD\ or
 // TBoGT\ in its path) stands for that episode's file in the install, unless
 // it is an archive or a file left out for IV.
+void UpdateFolderSetInstall(const std::string& game_dir) { g_install_dir = game_dir; }
+
 std::string UpdateFolderAddModFile(const std::string& rel, const std::string& guest) {
   std::string lower = Lower(rel);
   std::replace(lower.begin(), lower.end(), '/', '\\');
@@ -364,11 +369,14 @@ std::string UpdateFolderAddModFile(const std::string& rel, const std::string& gu
     std::replace(key.begin(), key.end(), '\\', '/');
     return key;
   }
-  if (img) {
+  std::string key = GameKey(lower);
+  // An archive is added to the game's, except one at the path of an
+  // archive the game has itself: that is read in its place (as the update
+  // folder's; added, the game's own entries would win).
+  if (img && !GameHasFile(key)) {
     if (lower != "update.img") g_this_mod_imgs.emplace_back(lower, guest);
     return {};
   }
-  std::string key = GameKey(lower);
   if (!Excluded(key)) NoteShaderFile(key, guest, true);
   if (LeftOut(key)) return {};
   std::replace(key.begin(), key.end(), '\\', '/');

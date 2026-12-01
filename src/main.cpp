@@ -59,7 +59,7 @@ bool GtaivSendMessage(uint32_t hwnd, uint32_t msg, uint32_t wparam, uint32_t lpa
 bool GtaivThreadQos(recomp::gaddr entry, uint64_t param, recomp::platform::ThreadQos* out);
 
 // mods.cpp: the player's mods; the game's reads are pointed at their files.
-void GtaivModsInit();
+void GtaivModsInit(const std::string& game_dir);
 std::string GtaivModsRedirect(const std::string& guest_path);
 
 #if defined(__APPLE__) && !defined(GTAIV_IOS)
@@ -341,7 +341,7 @@ int main(int argc, char** argv) {
   // The game's reads of its install files: the player's mods first
   // (mods.cpp), then the update folder (update_folder.cpp: FusionFix's data),
   // then the install itself.
-  if (const char* m = std::getenv("GTAIV_MODS"); !m || *m != '0') GtaivModsInit();
+  if (const char* m = std::getenv("GTAIV_MODS"); !m || *m != '0') GtaivModsInit(game_dir);
   // Volumetric fog lit by the sun through ray-traced shadows (x86recomp's
   // RtFog: shafts between buildings, the air in the low sun), only while
   // rays are traced. No sky light in it (sky=0): that lifts every distant
@@ -396,8 +396,10 @@ int main(int argc, char** argv) {
     game.ray_occlusion_radius = gtaiv_occlusion::kRadius;
   }
   // The sun's light bounced once, added to that ambient (in the occlusion's
-  // place while reflections are traced; GTAIV_RT_BOUNCE=0 off).
-  if (OptionOn("GTAIV_RT_BOUNCE", true)) {
+  // place while reflections are traced; GTAIV_RT_BOUNCE=1 on). Off by
+  // default: traced sparsely and filtered, it leaves moving blotches on
+  // surfaces in the shade.
+  if (OptionOn("GTAIV_RT_BOUNCE", false)) {
     game.ray_occlusion_consumer = GtaivRayOcclusionConsumer;
     game.ray_bounce_distance = 40.0f;
   }

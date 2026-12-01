@@ -50,6 +50,22 @@ inline const char* OutputCurveFor(NSInteger mode) {
 // natural with ray tracing), 1 natural, 2 cool; GTAIV_COLOUR_FILTER for each
 // (nullptr: unset).
 NSString* const kColourFilterKey = @"ColourFilter";
+// Auto HDR (the runtime's auto_hdr.h): 0 off, 1 subtle, 2 balanced, 3
+// vivid; RECOMP_HDR_PEAK, _KNEE and _SATURATION for each (the peak in SDR
+// whites, never above the screen's headroom; nullptr: off). 4 native HDR
+// (RECOMP_HDR=native, Fusion Fix's: the game's own highlights from a float
+// back buffer).
+NSString* const kHdrKey = @"AutoHdr";
+struct HdrPreset {
+  const char *peak, *knee, *saturation;
+};
+inline const HdrPreset* HdrPresetFor(NSInteger mode) {
+  static const HdrPreset kPresets[] = {{"2.5", "0.6", "0.95"}, {"4", "0.5", "0.95"}, {"6", "0.45", "1"}};
+  mode = std::clamp<NSInteger>(mode, 0, 3);
+  return mode ? &kPresets[mode - 1] : nullptr;
+}
+inline bool NativeHdrFor(NSInteger mode) { return mode == 4;
+}
 inline const char* ColourFilterFor(NSInteger mode) {
   static const char* const kFilters[] = {nullptr, "natural", "cool"};
   return kFilters[std::clamp<NSInteger>(mode, 0, 2)];
@@ -280,6 +296,10 @@ const Fix kFixes[] = {
     {@"PhoneCheats", "GTAIV_PHONE_CHEATS", @"Phone cheats: beta gloves (458-555-0100), beta hair (288-555-0100)", false, true},
     {@"PlayerFullDamage", "GTAIV_PLAYER_FULL_DAMAGE", @"Full damage: the player takes bullet damage ×3, explosion, fire and thrown object damage ×1.5", false, true},
     {@"Achievements", "GTAIV_ACHIEVEMENTS", @"Achievements (local)", false, true},
+    {@"FirstPerson", "GTAIV_FIRST_PERSON", @"First person: one more step of the camera button (V), on foot and in vehicles", false, true},
+    {@"FirstPersonVehicles", "GTAIV_FIRST_PERSON_VEHICLES", @"First person in vehicles too (off: on foot only, third person while in a vehicle; needs First person)", true, true},
+    {@"SteamAchievements", "GTAIV_STEAM_ACHIEVEMENTS", @"Steam achievements (Mac): unlock them on your Steam account (needs the game on Steam and the Steam client open; unofficial, at your own risk)", false, true},
+    {@"SteamNotify", "GTAIV_STEAM_NOTIFY", @"Steam achievements: also show a macOS notification for each unlock (needs Steam achievements)", false, true},
 };
 
 // The options that need the extended shaders (Fix::hidden): not shown, as
@@ -314,7 +334,7 @@ inline const Fix& ShownFix(NSInteger row) {
 // and iPhone the system spatialises the game's stereo itself; main.cpp
 // keeps it off there whatever is stored).
 inline bool IpadExtraShown(const Fix& f) {
-  return f.extra && ![f.key isEqualToString:@"SpatialAudio"];
+  return f.extra && ![f.key isEqualToString:@"SpatialAudio"] && ![f.key isEqualToString:@"SteamAchievements"] && ![f.key isEqualToString:@"SteamNotify"];
 }
 inline NSInteger ExtraCount() {
   NSInteger n = 0;
@@ -478,6 +498,17 @@ void ApplyOptions(NSUserDefaults* d) {
     setenv("RECOMP_OUTPUT_CURVE", curve, 1);
   else
     unsetenv("RECOMP_OUTPUT_CURVE");
+  if (NativeHdrFor([d integerForKey:kHdrKey])) {
+    setenv("RECOMP_HDR", "native", 1);
+    unsetenv("RECOMP_HDR_PEAK");
+  } else if (const HdrPreset* hdr = HdrPresetFor([d integerForKey:kHdrKey])) {
+    setenv("RECOMP_HDR", "1", 1);
+    setenv("RECOMP_HDR_PEAK", hdr->peak, 1);
+    setenv("RECOMP_HDR_KNEE", hdr->knee, 1);
+    setenv("RECOMP_HDR_SATURATION", hdr->saturation, 1);
+  } else {
+    unsetenv("RECOMP_HDR");
+  }
   if (const char* filter = ColourFilterFor([d integerForKey:kColourFilterKey]))
     setenv("GTAIV_COLOUR_FILTER", filter, 1);
   else

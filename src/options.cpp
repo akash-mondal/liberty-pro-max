@@ -382,9 +382,11 @@ void hook_004A346B(Ctx& c) {
   if (skip && !g_menu_reached && int32_t(c.edx) < 8000) c.edx = 0;
 }
 
+void GtaivFirstPersonCamera(Ctx& c, uint32_t cam);  // first_person.cpp
+
 // CCamGame::PostProcessHeightBasedFOV (thiscall): the game camera's field
 // of view, at this+60, as the game sets it; GTAIV_FOV degrees are added
-// (FusionFix's custom FOV, by its idea).
+// (FusionFix's custom FOV, by its idea); then first person's view.
 void f_00A777C0(Ctx& c) {
   static const float extra = [] {
     const char* e = std::getenv("GTAIV_FOV");
@@ -400,6 +402,7 @@ void f_00A777C0(Ctx& c) {
     std::memcpy(&bits, &fov, 4);
     Wr32(self + 0x60, bits);
   }
+  GtaivFirstPersonCamera(c, self);
 }
 
 }  // namespace recomp::gen

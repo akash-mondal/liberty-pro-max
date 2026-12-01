@@ -1,7 +1,8 @@
 // mods.cpp: the player's mods, from DataDir()/drive_c/mods. Each folder there
 // is a mod, its files laid out as in the game's folder (pc/..., common/...),
 // anywhere inside it (a leading update/, as many mods carry for FusionFix's
-// loader, a mod pack's folders); its .img archives are added to the game's, and
+// loader, a mod pack's folders); its .img archives are added to the game's (one at
+// the path of one the game has is read in its place), and
 // what the update folder leaves out is left out here too (update_folder.cpp:
 // FusionFix's shaders while they are off...). A file below an episode's folder
 // (TLAD/, TBoGT/) replaces that episode's file in the install; archives there,
@@ -28,7 +29,8 @@
 #include "runtime/runtime.h"
 
 namespace recomp::gen {
-std::string UpdateFolderAddModFile(const std::string& rel, const std::string& guest);  // update_folder.cpp
+void UpdateFolderSetInstall(const std::string& game_dir);  // update_folder.cpp
+std::string UpdateFolderAddModFile(const std::string& rel, const std::string& guest);
 void UpdateFolderEndMod();
 bool UpdateFolderEpisodeData(const std::string& rel);
 }  // namespace recomp::gen
@@ -83,7 +85,8 @@ void Scan(const std::string& dir, const std::string& rel, const std::string& gue
 }  // namespace
 
 // Called from main.cpp before the game starts.
-void GtaivModsInit() {
+void GtaivModsInit(const std::string& game_dir) {
+  recomp::gen::UpdateFolderSetInstall(game_dir);
   g_log = [] {
     const char* e = std::getenv("GTAIV_MODS_LOG");
     return e && *e && *e != '0';

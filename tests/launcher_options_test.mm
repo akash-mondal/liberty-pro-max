@@ -39,6 +39,11 @@ void TestExtras() {
   const Fix* spatial = Find(@"SpatialAudio");
   EXPECT(spatial && spatial->extra && spatial->on && !spatial->hidden);
   EXPECT(spatial && !IpadExtraShown(*spatial));
+  // The Steam sync needs the Mac's Steam client: off until turned on.
+  const Fix* steam = Find(@"SteamAchievements");
+  EXPECT(steam && steam->extra && !steam->on && !IpadExtraShown(*steam));
+  const Fix* notify = Find(@"SteamNotify");
+  EXPECT(notify && notify->extra && !notify->on && !IpadExtraShown(*notify));
   EXPECT(ExtraCount() == NSInteger(want.count));
   for (NSInteger i = 0; i < ExtraCount() && i < NSInteger(want.count); i++) {
     const Fix& f = ExtraAt(i);

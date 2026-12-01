@@ -51,7 +51,7 @@ if(TARGET gtaiv_lifted)
     src/ff_shaders.cpp
     src/coronas.cpp
     src/camera_controls.cpp src/shadows_lights.cpp src/render_misc.cpp src/gameplay_misc.cpp src/stability.cpp src/vehicles_misc.cpp
-    src/camera_controls2.cpp src/tree_shadows.cpp src/render_misc2.cpp src/ff_timecycext.cpp src/gameplay_misc2.cpp src/stability2.cpp
+    src/camera_controls2.cpp src/first_person.cpp src/tree_shadows.cpp src/render_misc2.cpp src/ff_timecycext.cpp src/gameplay_misc2.cpp src/stability2.cpp
     $<TARGET_OBJECTS:gtaiv_lifted>)
   if(RECOMP_LTO)
     # (The lifted code's -mcpu travels in its bitcode.)
@@ -64,9 +64,9 @@ if(TARGET gtaiv_lifted)
   # The game's hot functions translated to C++ by tools/x86n.py from the
   # player's GTAIV.exe (tools/lift.sh writes them to generated/native/).
   target_include_directories(gtaiv PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/generated")
-  target_sources(gtaiv PRIVATE src/achievements.cpp src/achievement_runtime.cpp)
+  target_sources(gtaiv PRIVATE src/achievements.cpp src/achievement_runtime.cpp src/steam_achievements.cpp)
   if(APPLE)
-    target_sources(gtaiv PRIVATE src/achievement_overlay.mm)
+    target_sources(gtaiv PRIVATE src/achievement_overlay.mm src/first_person_overlay.mm)
     target_link_libraries(gtaiv PRIVATE
       "-framework CoreText" "-framework CoreGraphics" "-framework AudioToolbox")
   endif()

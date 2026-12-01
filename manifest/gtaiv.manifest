@@ -896,3 +896,9 @@ hook 0088A1ED 0088A1F3   # mov cl,[font]: a CJK string drawn with font 2, before
 hook 00884BC0 00884BC3   # sub esp,0x24: the string-width function, the same font
 hook 00884121 00884128   # mov cl,[slot font]: the menus' per-character width, font 2 for CJK
 hook 00858DE6 00858DF7   # the loading screen's save name: copied wide in Chinese, not through bytes
+
+# First person (src/first_person.cpp).
+hook 00A84A78 00A84A7F   # first person: the on-foot camera's zoom step (far -> first person -> near)
+hook 00A7B2B5 00A7B2BC   # first person: the vehicle camera's next submode (bonnet -> first person -> on)
+hook 0096AB14 0096AB1B   # first person: the hidden head drawn into shadow maps
+hook 009DDA67 009DDA6F   # first person: cutscenes, into the final camera frame CCamera::Process copied
