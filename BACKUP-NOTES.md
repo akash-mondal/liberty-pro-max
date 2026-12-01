@@ -1,8 +1,8 @@
 # Liberty Pro Max: this build, its mods and how to reinstall it
 
 Backup of the Mac setup as it was on 2026-12-01, before everything GTA IV was
-deleted from the Mac. The same guide is in the Claude doc "Liberty Pro Max: GTA
-IV build, mods and reinstall guide".
+deleted from the Mac. The same guide is in the Claude doc [Liberty Pro Max: GTA IV build, mods and
+reinstall guide](https://claude.ai/artifact/LeS8pYheAkBzssfeFXZXSV).
 
 ## Where the backup lives
 
@@ -72,6 +72,19 @@ Saves: `backup/savegames/` (SGTA400, SGTA412; the safehouse save next to the fri
 4. Settings: `defaults import io.github.awis13.liberty-pro-max backup/launcher-defaults.plist`; copy `first_person.ini` to `~/Library/Application Support/gtaiv/`, `SETTINGS.CFG` and the saves into the paths above.
 5. Launch from /Applications; check `~/Library/Logs/gtaiv.log` (lines starting `mods:` list the replaced files).
 
-## What was deleted from the Mac (2026-12-01)
+## What was deleted from the Mac
 
-Game files (`~/Games/GTAIV-CE`), the port's checkout and build (`~/Games/liberty-pro-max`), helper tools (`~/Games/tools`, `~/Games/pr`, `~/Games/ref`), `/Applications/Liberty Pro Max.app`, the game data and mods (`~/Library/Application Support/gtaiv`), logs (`~/Library/Logs/gtaiv*`), the launcher's settings, and GTA IV files in Downloads.
+On 2 Dec 2026, after both branches were confirmed on GitHub, about 40 GB was deleted (free space went from 59 to 99 GB).
+
+| What | Where |
+| --- | --- |
+| Game files (Windows depot of the Complete Edition) | `~/Games/GTAIV-CE` (22 GB) |
+| The port's checkout and build, the PR worktrees, reference repos | `~/Games/liberty-pro-max`, `~/Games/pr`, `~/Games/ref` |
+| Helper tools, including DepotDownloader (the Windows Steam downloader) and the FusionFix data | `~/Games/tools` |
+| DepotDownloader's saved Steam login | `~/Library/Application Support/IsolatedStorage/.../account.config` |
+| The app | `/Applications/Liberty Pro Max.app` |
+| Game data, mods, saves, settings | `~/Library/Application Support/gtaiv` (about 16 GB) |
+| Shader caches, logs, launcher settings | `~/Library/Caches/x86recomp`, `~/Library/Logs/gtaiv*.log`, `io.github.awis13.liberty-pro-max` |
+| Mod downloads | 16 archives in Downloads and `~/Games/mods-src` |
+
+Kept: the Mac Steam app and its games (installed in March, used for other games), `steam.dmg` in Downloads (the Mac Steam installer, from 27 Nov), and the Homebrew build tools (cmake, ninja, sdl3, ffmpeg, llvm@22, glslang, spirv-cross).
